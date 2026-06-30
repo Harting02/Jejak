@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jejak — Sarawak on foot</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --ink: #14241b;
+    --moss: #356b49;
+    --moss-deep: #1f3d2c;
+    --mist: #e7ece4;
+    --paper: #f6f8f3;
+    --line: #ccd5c6;
+    --amber: #bd7f16;
+    --muted: #5d6c5f;
+    --easy: #3f8e5a;
+    --moderate: #bd7f16;
+    --hard: #a23b26;
+    --shadow: 0 1px 2px rgba(20,36,27,.06), 0 10px 30px rgba(20,36,27,.14);
+    --disp: "Bricolage Grotesque", system-ui, sans-serif;
+    --body: "Public Sans", system-ui, sans-serif;
+    --mono: "Spline Sans Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body { font-family: var(--body); color: var(--ink); background: var(--mist); -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+  /* ---------- Map (full bleed) ---------- */
+  #map { position: fixed; inset: 0; z-index: 1; background: var(--mist); }
+  .leaflet-tile-pane { filter: saturate(.9) brightness(1.02); }
+  .leaflet-container { font-family: var(--body); background: var(--mist); }
+  .leaflet-control-attribution { font-size: 10px; background: rgba(246,248,243,.82); }
+  .leaflet-bar a { color: var(--ink); }
+
+  /* ---------- Floating top controls ---------- */
+  .topbar { position: fixed; top: 14px; left: 14px; z-index: 700; display: flex; gap: 9px; align-items: center; }
+  .fab {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    transition: background .15s ease;
+  }
+  .fab:hover { background: #fff; }
+  .fab:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .fab .dots { display: flex; flex-direction: column; gap: 3.5px; }
+  .fab .dots span { width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--ink); display: block; }
+  .brandchip {
+    height: 46px; display: flex; align-items: center; gap: 8px;
+    background: var(--moss-deep); color: var(--mist);
+    border-radius: 13px; padding: 0 16px 0 14px; box-shadow: var(--shadow);
+  }
+  .brandchip b { font-family: var(--disp); font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
+  .brandchip .ph { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: #9fc0a6; }
+
+  .map-badge {
+    position: fixed; left: 14px; bottom: 14px; z-index: 600;
+    background: rgba(246,248,243,.9); backdrop-filter: blur(3px);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 7px 11px; font-family: var(--mono); font-size: 10px;
+    letter-spacing: .08em; color: var(--muted); pointer-events: none;
+  }
+  #tilewarn {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+    z-index: 650; max-width: 340px; width: calc(100vw - 28px); text-align: center; display: none;
+    background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--amber);
+    border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow);
+    font-size: 12.5px; line-height: 1.5; color: var(--ink);
+  }
+
+  /* ---------- Scrim + Drawer ---------- */
+  #scrim { position: fixed; inset: 0; z-index: 900; background: rgba(20,36,27,.34);
+    opacity: 0; visibility: hidden; transition: opacity .26s ease; }
+  #scrim.show { opacity: 1; visibility: visible; }
+
+  #drawer {
+    position: fixed; top: 0; left: 0; height: 100%; width: min(91vw, 392px);
+    z-index: 1000; background: var(--mist); border-right: 1px solid var(--line);
+    box-shadow: var(--shadow); display: flex; flex-direction: column;
+    transform: translateX(-101%); transition: transform .28s cubic-bezier(.4,0,.2,1);
+  }
+  #drawer.open { transform: translateX(0); }
+
+  .d-head {
+    position: relative; padding: 20px 20px 16px; background: var(--moss-deep); color: var(--mist); overflow: hidden;
+    flex-shrink: 0;
+  }
+  .d-head .contours { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; }
+  .d-head .row { position: relative; display: flex; align-items: flex-start; justify-content: space-between; }
+  .d-head h1 { font-family: var(--disp); font-weight: 800; font-size: 27px; letter-spacing: -.02em; margin: 0; line-height: 1; }
+  .d-head .ph { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: #9fc0a6; margin-top: 6px; }
+  .closex { background: rgba(255,255,255,.12); border: none; color: var(--mist); width: 32px; height: 32px;
+    border-radius: 9px; cursor: pointer; font-size: 18px; line-height: 1; display: grid; place-items: center; }
+  .closex:hover { background: rgba(255,255,255,.22); }
+  .closex:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  .tabs { display: flex; gap: 4px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .tab {
+    flex: 1; font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase;
+    padding: 9px 10px; border: 1px solid transparent; background: transparent; color: var(--muted);
+    border-radius: 9px; cursor: pointer; transition: all .15s ease;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--mist); }
+  .tab:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  .view { flex: 1; overflow-y: auto; display: none; }
+  .view.show { display: block; }
+
+  /* ---------- Filters + list ---------- */
+  .filters { display: flex; gap: 7px; padding: 14px 18px 6px; flex-wrap: wrap; }
+  .chip {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+    padding: 6px 12px; border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+    border-radius: 100px; cursor: pointer; transition: all .15s ease;
+  }
+  .chip:hover { border-color: var(--moss); color: var(--moss); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--mist); border-color: var(--ink); }
+  .chip:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  .group-h {
+    display: flex; align-items: center; gap: 8px; padding: 16px 20px 4px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .group-h .swatch { width: 9px; height: 9px; border-radius: 50%; }
+  .list-wrap { padding: 0 16px 22px; }
+
+  .card {
+    position: relative; width: 100%; text-align: left; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px 13px; margin-top: 10px;
+    cursor: pointer; font: inherit; color: inherit; overflow: hidden;
+    transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+  }
+  .card::after {
+    content: ""; position: absolute; right: -42px; bottom: -54px; width: 128px; height: 128px;
+    background-image:
+      radial-gradient(circle, transparent 32%, var(--line) 33%, transparent 34%),
+      radial-gradient(circle, transparent 46%, var(--line) 47%, transparent 48%),
+      radial-gradient(circle, transparent 60%, var(--line) 61%, transparent 62%);
+    opacity: .5; pointer-events: none;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: #b9c6b2; }
+  .card:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .card.is-active { border-color: var(--moss); box-shadow: var(--shadow); }
+  .card-top { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+  .pin { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent); }
+  .tag { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+  .card h2 { position: relative; font-family: var(--disp); font-weight: 700; font-size: 18px; letter-spacing: -.01em; margin: 0 0 2px; line-height: 1.1; }
+  .card .region { font-size: 12px; color: var(--muted); margin: 0 0 11px; }
+  .stats { display: flex; gap: 16px; position: relative; }
+  .stat .k { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 2px; }
+  .stat .v { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--ink); }
+
+  /* ---------- Detail ---------- */
+  .back { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11.5px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: none; border: none;
+    cursor: pointer; padding: 16px 20px 8px; }
+  .back:hover { color: var(--ink); }
+  .back:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 4px; }
+  .detail-body { padding: 4px 20px 28px; }
+  .d-tag { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .detail-body h2 { font-family: var(--disp); font-weight: 800; font-size: 28px; letter-spacing: -.02em; line-height: 1.05; margin: 0 0 6px; }
+  .detail-body .region { font-size: 13px; color: var(--muted); margin: 0 0 20px; }
+  .readout { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; background: var(--paper); margin-bottom: 20px; }
+  .readout .cell { padding: 13px 15px; border-bottom: 1px solid var(--line); }
+  .readout .cell:nth-child(odd) { border-right: 1px solid var(--line); }
+  .readout .cell:nth-last-child(-n+2) { border-bottom: none; }
+  .readout .k { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 5px; }
+  .readout .v { font-family: var(--mono); font-size: 19px; font-weight: 500; }
+  .readout .v small { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .desc { font-size: 14px; line-height: 1.6; color: #33433a; margin: 0 0 16px; }
+  .note { font-size: 11.5px; line-height: 1.5; color: var(--muted); border-left: 2px solid var(--amber); padding: 4px 0 4px 12px; margin: 0; }
+
+  /* ---------- Settings ---------- */
+  .settings { padding: 18px 20px 28px; }
+  .set-block { margin-bottom: 24px; }
+  .set-label { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); }
+  .seg button { font-family: var(--mono); font-size: 12px; padding: 8px 16px; border: none; background: transparent; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--mist); }
+  .seg button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+  .styles { display: flex; flex-direction: column; gap: 8px; }
+  .styopt { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--line);
+    border-radius: 11px; background: var(--paper); cursor: pointer; font-size: 13.5px; }
+  .styopt:hover { border-color: var(--moss); }
+  .styopt input { accent-color: var(--moss); width: 16px; height: 16px; }
+  .styopt .sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .legend { display: flex; flex-direction: column; gap: 10px; }
+  .leg-row { display: flex; gap: 11px; align-items: flex-start; }
+  .leg-row .swatch { width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+  .leg-row .lt b { font-size: 13.5px; } .leg-row .lt div { font-size: 12px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    #drawer, #scrim, .card { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="topbar">
+  <button class="fab" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+    <span class="dots"><span></span><span></span><span></span></span>
+  </button>
+  <div class="brandchip"><b>Jejak</b><span class="ph">SARAWAK</span></div>
+</div>
+
+<div class="map-badge">SARAWAK · BORNEO</div>
+<div id="tilewarn"></div>
+
+<div id="scrim"></div>
+<aside id="drawer" aria-hidden="true" aria-label="Trails and settings">
+  <header class="d-head">
+    <svg class="contours" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#cfe3d4" stroke-width="1">
+        <path d="M-20 84 C 60 60 110 102 180 80 S 320 52 420 76" />
+        <path d="M-20 64 C 70 42 120 84 190 60 S 330 34 420 56" />
+        <path d="M-20 44 C 80 26 130 64 200 42 S 340 18 420 38" />
+        <path d="M-20 100 C 50 80 100 118 170 98 S 310 72 420 96" />
+      </g>
+    </svg>
+    <div class="row">
+      <div>
+        <h1>Jejak</h1>
+        <div class="ph">jə-ja' · hiking trails of Sarawak</div>
+      </div>
+      <button class="closex" id="closeBtn" aria-label="Close menu">&times;</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-list" role="tab" aria-selected="true">Trails</button>
+    <button class="tab" id="tab-settings" role="tab" aria-selected="false">Settings</button>
+  </div>
+
+  <!-- LIST -->
+  <section class="view show" id="view-list" role="tabpanel">
+    <div class="filters" role="group" aria-label="Filter by difficulty">
+      <button class="chip" aria-pressed="true" data-filter="all">All</button>
+      <button class="chip" aria-pressed="false" data-filter="easy">Easy</button>
+      <button class="chip" aria-pressed="false" data-filter="moderate">Moderate</button>
+      <button class="chip" aria-pressed="false" data-filter="hard">Hard</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- DETAIL -->
+  <section class="view" id="view-detail" role="tabpanel" aria-live="polite">
+    <button class="back" id="back">&larr; Back to trails</button>
+    <div class="detail-body" id="detailBody"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings" role="tabpanel">
+    <div class="settings">
+      <div class="set-block">
+        <div class="set-label">Units</div>
+        <div class="seg" id="unitSeg">
+          <button data-unit="km" aria-pressed="true">Kilometres</button>
+          <button data-unit="mi" aria-pressed="false">Miles</button>
+        </div>
+      </div>
+      <div class="set-block">
+        <div class="set-label">Map style</div>
+        <div class="styles" id="styleOpts">
+          <label class="styopt"><input type="radio" name="basemap" value="0" checked>
+            <span><b>Standard</b><div class="sub">OpenStreetMap — roads &amp; places</div></span></label>
+          <label class="styopt"><input type="radio" name="basemap" value="1">
+            <span><b>Light</b><div class="sub">Muted grey canvas, low detail</div></span></label>
+          <label class="styopt"><input type="radio" name="basemap" value="2">
+            <span><b>Topographic</b><div class="sub">Terrain shading &amp; contour lines</div></span></label>
+        </div>
+      </div>
+      <div class="set-block">
+        <div class="set-label">Difficulty</div>
+        <div class="legend">
+          <div class="leg-row"><span class="swatch" style="background:var(--easy)"></span>
+            <span class="lt"><b>Easy</b><div>Maintained paths and gentle gain. Good for beginners and families.</div></span></div>
+          <div class="leg-row"><span class="swatch" style="background:var(--moderate)"></span>
+            <span class="lt"><b>Moderate</b><div>Sustained climbs, some rope or scramble sections. Needs basic fitness.</div></span></div>
+          <div class="leg-row"><span class="swatch" style="background:var(--hard)"></span>
+            <span class="lt"><b>Hard</b><div>Steep, technical or multi-day. Experience, a guide and preparation required.</div></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  const DIFF = {
+    easy:     { label: "Easy",     hex: "#3f8e5a", order: 0 },
+    moderate: { label: "Moderate", hex: "#bd7f16", order: 1 },
+    hard:     { label: "Hard",     hex: "#a23b26", order: 2 },
+  };
+
+  // Figures grounded in real trail reports; to be replaced by GPX-computed values.
+  const TRAILS = [
+    { id:"bung-jagoi", name:"Bung Jagoi", region:"Bau · Bidayuh heritage hill",
+      lat:1.345896, lng:110.044168, difficulty:"easy", distanceKm:2.45, durationText:"1h 28m", ascentM:332, highM:463,
+      route:[[1.3459,110.04417],[1.34631,110.04403],[1.34673,110.04389],[1.34714,110.04373],[1.34754,110.04357],[1.34793,110.0434],[1.34831,110.04323],[1.34867,110.04305],[1.34902,110.04287],[1.34935,110.04269],[1.34966,110.04251],[1.34996,110.04232],[1.35025,110.04214],[1.35052,110.04197],[1.35079,110.04179],[1.35105,110.04163],[1.35131,110.04147],[1.35157,110.04131],[1.35184,110.04117],[1.35211,110.04103],[1.35239,110.04091],[1.35269,110.04079],[1.35299,110.04067],[1.35332,110.04057],[1.35366,110.04047],[1.35401,110.04038],[1.35438,110.04029],[1.35477,110.04021],[1.35516,110.04012],[1.35557,110.04004],[1.35598,110.03995]],
+      desc:"A gentle, well-kept heritage trail up a Bidayuh ancestral hill near Bau. Staircases and a clear path the whole way, a small waterfall at the foot of the trail, and the famous awan karpet — a carpet of cloud — when you reach the top early. A good first hike. (Route and stats computed from a sample GPX track.)" },
+    { id:"kubah-waterfall", name:"Kubah Waterfall Trail", region:"Kuching · Kubah National Park",
+      lat:1.612769, lng:110.196905, difficulty:"easy", distanceKm:4.5, durationText:"~2h", ascentM:200, highM:280,
+      desc:"A shaded forest trail to a swimmable waterfall, about an hour and a half each way at a relaxed pace. RM10 park entry, last entry around 11am. One of six trails in Kubah, and the easiest to enjoy on a first visit." },
+    { id:"gading-waterfall", name:"Gunung Gading Waterfall Trail", region:"Lundu · Gunung Gading National Park",
+      lat:1.690556, lng:109.845833, difficulty:"easy", distanceKm:3.0, durationText:"~1.5h", ascentM:120, highM:160,
+      desc:"A beginner-friendly walk past Waterfall 1 and Waterfall 3, both clean for a swim — roughly 30 minutes between each. The same park hosts the seasonal Rafflesia bloom. Wear proper shoes; the rocks can be slick." },
+    { id:"sama-jaya", name:"Sama Jaya Forest Park", region:"Kuching · urban nature reserve",
+      lat:1.523128, lng:110.386913, difficulty:"easy", distanceKm:1.6, durationText:"~30m", ascentM:25, highM:35,
+      desc:"A paved 1–1.6 km loop through a pocket of city forest — easy walking or jogging, free entry, with macaques and pond tortoises about. The right place for a warm-up or a recovery day." },
+    { id:"telok-pandan-kecil", name:"Telok Pandan Kecil", region:"Bako · Bako National Park",
+      lat:1.730479, lng:110.451933, difficulty:"easy", distanceKm:5.0, durationText:"~2.5h", ascentM:120, highM:110,
+      desc:"About an hour each way through mossy heath forest and open plateau to a secluded beach and viewpoint, reached via the Bako boat. Carry plenty of water — the plateau is fully exposed to the sun." },
+
+    { id:"bukit-selabat", name:"Bukit Batu Selabat", region:"Kuching · Jalan Kampung Selabat",
+      lat:1.671742, lng:110.474332, difficulty:"moderate", distanceKm:3.0, durationText:"~2h", ascentM:230, highM:300,
+      desc:"A short hill hike that stays easy until the final stretch, where a rope-assisted rock scramble brings you onto an open, breezy summit. The exposed last section and the drop at the top aren't ideal if heights make you uneasy, but the view earns it." },
+    { id:"tajur-rambung", name:"Tajur Rambung Peak", region:"Padawan · Kampung Biya Jaber",
+      lat:1.214125, lng:110.250999, difficulty:"moderate", distanceKm:6.0, durationText:"~4h", ascentM:500, highM:700,
+      desc:"Around 3 km of near-constant incline to a 360° summit known for sunrise above a cloud carpet. Beginners manage it but need stamina, and the village arranges guides. Aim to be up before about 6am for the view." },
+    { id:"mount-singai", name:"Mount Singai", region:"Bau · pilgrimage & summit",
+      lat:1.504586, lng:110.164631, difficulty:"moderate", distanceKm:8.0, durationText:"~4–5h", ascentM:500, highM:560,
+      desc:"Stone steps past the 14 Stations of the Cross lead to the hill chapel, then steeper natural terrain with rope sections continues to the summit. Shady most of the way; gloves help on the upper ropes. Roughly 8 km return." },
+    { id:"gunung-serapi", name:"Gunung Serapi", region:"Kuching · Kubah National Park",
+      lat:1.606191, lng:110.189438, difficulty:"moderate", distanceKm:11.0, durationText:"~5.5h", ascentM:800, highM:911,
+      desc:"A long, steady climb — much of it on a concrete service trail — to the 911 m summit and its tower views, about 5–6 hours round trip. The concrete gets genuinely slippery on the descent, so mind your footing." },
+    { id:"bung-sadung", name:"Bung Sadung", region:"Serian · Mount Sadung",
+      lat:1.197311, lng:110.485490, difficulty:"moderate", distanceKm:7.0, durationText:"~6h", ascentM:600, highM:753,
+      desc:"A well-loved, village-maintained climb to Santing peak at 753 m, around 3–4 hours up through rich forest. It turns very slippery in the wet season on the loose muddy soil — go with the kampung guides who keep the trail." },
+
+    { id:"santubong", name:"Mount Santubong", region:"Kuching · Santubong National Park",
+      lat:1.733333, lng:110.333333, difficulty:"hard", distanceKm:7.0, durationText:"~7–8h", ascentM:760, highM:810,
+      desc:"The highest summit hike near Kuching at 810 m, and a serious one. The path walks easily to checkpoint F7, then turns steep and technical — ladders, ropes and rock — to the summit and its panorama of coastline and jungle. Start at opening, mind the 1pm summit cut-off, and skip it if you're new to hiking." },
+    { id:"gunung-penrissen", name:"Gunung Penrissen", region:"Padawan · Sarawak–Kalimantan border",
+      lat:1.116667, lng:110.216667, difficulty:"hard", distanceKm:10.0, durationText:"~8h", ascentM:900, highM:1329,
+      desc:"A tough, less-trodden climb to roughly 1,329 m near the Borneo Highlands and the Kalimantan border — long, steep and often muddy, with a viewing platform near the top. A full, demanding day out." },
+    { id:"mount-murud", name:"Mount Murud", region:"Limbang · highest peak in Sarawak",
+      lat:3.905, lng:115.488333, difficulty:"hard", distanceKm:22.0, durationText:"2–3 days", ascentM:1200, highM:2424,
+      desc:"Sarawak's highest mountain at 2,424 m: a multi-day trek through cool mossy forest to a maze-like rock garden. It's bitterly cold at the top, so carry warm layers, and don't stray from your group — it's easy to get lost in the rock garden in bad weather." },
+    { id:"pinnacles-mulu", name:"The Pinnacles", region:"Mulu · Gunung Mulu National Park",
+      lat:4.123073, lng:114.892913, difficulty:"hard", distanceKm:24.0, durationText:"3 days", ascentM:1200, highM:1200,
+      desc:"A three-day trip: riverboat and a 9 km rainforest walk to Camp 5, then a brutally steep 2.4 km climb — ropes and ladders near the top — to the razor-sharp limestone Pinnacles. A guide is mandatory and the cut-off times are strict." },
+    { id:"mount-mulu", name:"Mount Mulu", region:"Mulu · Gunung Mulu National Park",
+      lat:4.045833, lng:114.93, difficulty:"hard", distanceKm:48.0, durationText:"4 days", ascentM:2000, highM:2376,
+      desc:"A serious 4-day, roughly 48 km expedition to the 2,376 m summit through untouched forest, sleeping at basic camps along the way. Permit, guide and self-carried rations are all required — train well before you attempt it." },
+  ];
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- DOM refs ----
+  const listEl = document.getElementById("list");
+  const detailBody = document.getElementById("detailBody");
+  const tilewarn = document.getElementById("tilewarn");
+  const drawer = document.getElementById("drawer");
+  const scrim = document.getElementById("scrim");
+  const menuBtn = document.getElementById("menuBtn");
+
+  let activeFilter = "all";
+  let activeId = null;
+  let unit = "km";
+  let map = null, bounds = null, routeLayer = null;
+  const markers = {};
+
+  function showMapNotice(msg) { tilewarn.innerHTML = msg; tilewarn.style.display = "block"; }
+  function hideMapNotice() { tilewarn.style.display = "none"; }
+
+  // ---- Unit formatting ----
+  function fmtDist(km) {
+    return unit === "mi" ? (km * 0.621371).toFixed(1) + " mi" : km + " km";
+  }
+  function fmtDistParts(km) {
+    return unit === "mi" ? { v: (km * 0.621371).toFixed(1), u: " mi" } : { v: km, u: " km" };
+  }
+  function fmtElevParts(m) {
+    return unit === "mi" ? { v: Math.round(m * 3.28084), u: " ft" } : { v: m, u: " m" };
+  }
+
+  // ---- List (no map dependency), grouped by difficulty ----
+  function cardHtml(t) {
+    const d = DIFF[t.difficulty];
+    return `
+      <button class="card ${t.id === activeId ? "is-active" : ""}" data-id="${t.id}" style="color:${d.hex}">
+        <div class="card-top"><span class="pin" style="background:${d.hex}"></span>
+          <span class="tag" style="color:${d.hex}">${d.label}</span></div>
+        <h2 style="color:var(--ink)">${t.name}</h2>
+        <p class="region">${t.region}</p>
+        <div class="stats">
+          <div class="stat"><span class="k">Round trip</span><span class="v">${fmtDist(t.distanceKm)}</span></div>
+          <div class="stat"><span class="k">Est. time</span><span class="v">${t.durationText}</span></div>
+          <div class="stat"><span class="k">Ascent</span><span class="v">${fmtElevParts(t.ascentM).v}${fmtElevParts(t.ascentM).u}</span></div>
+        </div>
+      </button>`;
+  }
+
+  function renderList() {
+    const order = ["easy", "moderate", "hard"];
+    const cats = activeFilter === "all" ? order : [activeFilter];
+    let html = "";
+    cats.forEach((cat) => {
+      const items = TRAILS.filter((t) => t.difficulty === cat);
+      if (!items.length) return;
+      const d = DIFF[cat];
+      html += `<div class="group-h"><span class="swatch" style="background:${d.hex}"></span>${d.label} · ${items.length}</div>
+               <div class="list-wrap">${items.map(cardHtml).join("")}</div>`;
+    });
+    listEl.innerHTML = html;
+    listEl.querySelectorAll(".card").forEach((c) =>
+      c.addEventListener("click", () => selectTrail(c.dataset.id)));
+  }
+
+  function renderDetail(t) {
+    const d = DIFF[t.difficulty];
+    const dist = fmtDistParts(t.distanceKm), asc = fmtElevParts(t.ascentM), hi = fmtElevParts(t.highM);
+    detailBody.innerHTML = `
+      <div class="d-tag"><span class="pin" style="background:${d.hex}"></span>
+        <span class="tag" style="color:${d.hex}">${d.label}</span></div>
+      <h2>${t.name}</h2>
+      <p class="region">${t.region}</p>
+      <div class="readout">
+        <div class="cell"><span class="k">Round trip</span><span class="v">${dist.v}<small>${dist.u}</small></span></div>
+        <div class="cell"><span class="k">Est. time (to &amp; fro)</span><span class="v">${t.durationText.replace("~", "")}</span></div>
+        <div class="cell"><span class="k">Total ascent</span><span class="v">${asc.v}<small>${asc.u}</small></span></div>
+        <div class="cell"><span class="k">High point</span><span class="v">${hi.v}<small>${hi.u}</small></span></div>
+      </div>
+      <p class="desc">${t.desc}</p>
+      <p class="note">Distance and time are estimates for round-trip jungle pace. They'll be recomputed from an uploaded GPX track once the trail has one.</p>`;
+  }
+
+  // ---- Views inside the drawer ----
+  function setTab(which) {
+    const isList = which !== "settings";
+    document.getElementById("tab-list").setAttribute("aria-selected", String(isList));
+    document.getElementById("tab-settings").setAttribute("aria-selected", String(!isList));
+    document.getElementById("view-settings").classList.toggle("show", !isList);
+    document.getElementById("view-list").classList.toggle("show", isList && !activeId);
+    document.getElementById("view-detail").classList.toggle("show", isList && !!activeId);
+  }
+  function showList() {
+    activeId = null;
+    document.getElementById("view-detail").classList.remove("show");
+    document.getElementById("view-settings").classList.remove("show");
+    document.getElementById("view-list").classList.add("show");
+    document.getElementById("tab-list").setAttribute("aria-selected", "true");
+    document.getElementById("tab-settings").setAttribute("aria-selected", "false");
+    document.querySelectorAll(".marker").forEach((el) => el.classList.remove("sel"));
+    if (map && routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+    if (map && bounds) map.flyToBounds(bounds, { padding: [60, 60], duration: reduceMotion ? 0 : 0.6 });
+    renderList();
+  }
+
+  function openDrawer() {
+    drawer.classList.add("open"); scrim.classList.add("show");
+    drawer.setAttribute("aria-hidden", "false"); menuBtn.setAttribute("aria-expanded", "true");
+  }
+  function closeDrawer() {
+    drawer.classList.remove("open"); scrim.classList.remove("show");
+    drawer.setAttribute("aria-hidden", "true"); menuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function selectTrail(id) {
+    const t = TRAILS.find((x) => x.id === id);
+    if (!t) return;
+    activeId = id;
+    renderDetail(t);
+    document.getElementById("view-list").classList.remove("show");
+    document.getElementById("view-settings").classList.remove("show");
+    document.getElementById("view-detail").classList.add("show");
+    document.getElementById("tab-list").setAttribute("aria-selected", "true");
+    document.getElementById("tab-settings").setAttribute("aria-selected", "false");
+    openDrawer();
+
+    if (map) {
+      Object.entries(markers).forEach(([mid, m]) => {
+        const tr = TRAILS.find((x) => x.id === mid);
+        const el = m.getElement(); if (!el) return;
+        const div = el.querySelector(".marker");
+        if (div) { div.innerHTML = markerSvg(DIFF[tr.difficulty].hex, mid === id); div.classList.toggle("sel", mid === id); }
+      });
+      if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+      if (t.route && t.route.length > 1) {
+        routeLayer = L.layerGroup([
+          L.polyline(t.route, { color: "#f6f8f3", weight: 7, opacity: .9, lineCap: "round", lineJoin: "round" }),
+          L.polyline(t.route, { color: DIFF[t.difficulty].hex, weight: 4, opacity: 1, lineCap: "round", lineJoin: "round" }),
+        ]).addTo(map);
+        map.flyToBounds(L.latLngBounds(t.route), { padding: [80, 80], duration: reduceMotion ? 0 : 0.8 });
+      } else {
+        map.flyTo([t.lat, t.lng], t.difficulty === "hard" && t.distanceKm > 15 ? 9 : 12,
+          { duration: reduceMotion ? 0 : 0.8 });
+      }
+    }
+  }
+
+  // ---- Wiring ----
+  menuBtn.addEventListener("click", () => (drawer.classList.contains("open") ? closeDrawer() : openDrawer()));
+  document.getElementById("closeBtn").addEventListener("click", closeDrawer);
+  scrim.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+  document.getElementById("back").addEventListener("click", showList);
+  document.getElementById("tab-list").addEventListener("click", () => { activeId ? setTab("list") : showList(); });
+  document.getElementById("tab-settings").addEventListener("click", () => setTab("settings"));
+
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+      chip.setAttribute("aria-pressed", "true");
+      activeFilter = chip.dataset.filter;
+      showList();
+      if (map) {
+        const shown = TRAILS.filter((t) => activeFilter === "all" || t.difficulty === activeFilter);
+        if (shown.length) {
+          const b = L.latLngBounds(shown.map((t) => [t.lat, t.lng]));
+          map.flyToBounds(b, { padding: [70, 70], duration: reduceMotion ? 0 : 0.6 });
+        }
+        Object.entries(markers).forEach(([mid, m]) => {
+          const tr = TRAILS.find((x) => x.id === mid);
+          const el = m.getElement();
+          if (el) el.style.display = (activeFilter === "all" || tr.difficulty === activeFilter) ? "" : "none";
+        });
+      }
+    });
+  });
+
+  document.getElementById("unitSeg").querySelectorAll("button").forEach((b) => {
+    b.addEventListener("click", () => {
+      unit = b.dataset.unit;
+      document.querySelectorAll("#unitSeg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      renderList();
+      if (activeId) renderDetail(TRAILS.find((t) => t.id === activeId));
+    });
+  });
+
+  // Draw the directory immediately — independent of the map.
+  renderList();
+
+  // ---- Map (isolated) ----
+  function markerSvg(hex, selected) {
+    const ping = selected && !reduceMotion
+      ? `<circle class="ping" cx="20" cy="20" r="9" fill="none" stroke="${hex}" stroke-width="2"/>` : "";
+    return `
+      <svg width="40" height="40" viewBox="0 0 40 40" style="display:block;overflow:visible">
+        ${ping}
+        <circle cx="20" cy="20" r="15" fill="none" stroke="${hex}" stroke-width="1.4" opacity=".35"/>
+        <circle cx="20" cy="20" r="10.5" fill="none" stroke="${hex}" stroke-width="1.6" opacity=".6"/>
+        <circle cx="20" cy="20" r="6" fill="#f6f8f3" stroke="${hex}" stroke-width="2.4"/>
+        <circle cx="20" cy="20" r="2.4" fill="${hex}"/>
+      </svg>`;
+  }
+  // marker hover/selected scale
+  const mstyle = document.createElement("style");
+  mstyle.textContent = `.marker svg{transition:transform .18s ease;transform-origin:50% 50%}
+    .marker:hover svg{transform:scale(1.12)}.marker.sel svg{transform:scale(1.3)}
+    .marker .ping{transform-box:fill-box;transform-origin:center;animation:ping 1.9s ease-out infinite}
+    @keyframes ping{0%{opacity:.55}70%,100%{opacity:0;r:22}}`;
+  document.head.appendChild(mstyle);
+
+  const TILE_SOURCES = [
+    { url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      opts: { subdomains: "abc", maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" } },
+    { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      opts: { maxZoom: 16, attribution: "Tiles &copy; Esri" } },
+    { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+      opts: { maxZoom: 18, attribution: "Tiles &copy; Esri" } },
+  ];
+  let baseLayer = null, currentBase = 0, manualBase = false;
+
+  function syncRadio(idx) {
+    const r = document.querySelector(`input[name="basemap"][value="${idx}"]`);
+    if (r) r.checked = true;
+  }
+
+  // Add the new layer first; only drop the previous one once the new one paints a
+  // tile, so a blocked style never blanks the map — it just stays on the last one.
+  function applyBasemap(idx, isManual) {
+    if (!map) return;
+    if (isManual) manualBase = true;
+    const prev = baseLayer;
+    let errs = 0, ok = false;
+    const layer = L.tileLayer(TILE_SOURCES[idx].url, TILE_SOURCES[idx].opts).addTo(map);
+
+    layer.on("load", () => {
+      ok = true; hideMapNotice();
+      if (prev && prev !== layer) map.removeLayer(prev);
+      baseLayer = layer; currentBase = idx; syncRadio(idx);
+    });
+    layer.on("tileerror", () => {
+      if (ok || ++errs < 5) return;
+      map.removeLayer(layer);
+      if (!isManual && idx < TILE_SOURCES.length - 1) {
+        applyBasemap(idx + 1, false);
+      } else {
+        syncRadio(currentBase);
+        showMapNotice("That map style couldn't load here — usually an ad/privacy blocker or your network blocking the tile server. The map's kept on the last style that worked; try another style, turn the blocker off, or a different network.");
+      }
+    });
+  }
+  document.querySelectorAll('input[name="basemap"]').forEach((r) =>
+    r.addEventListener("change", () => applyBasemap(parseInt(r.value, 10), true)));
+
+  function initMap() {
+    if (typeof L === "undefined") {
+      showMapNotice("The map library was blocked from loading (common in preview panes and with some ad blockers). <b>The trail list still works — open the menu.</b> Download this file and open it in a normal browser tab with internet to get the map.");
+      return;
+    }
+    try {
+      map = L.map("map", { zoomControl: true, attributionControl: true });
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      map.zoomControl.remove();
+      applyBasemap(0, false);
+      TRAILS.forEach((t) => {
+        const icon = L.divIcon({ className: "",
+          html: `<div class="marker" data-id="${t.id}">${markerSvg(DIFF[t.difficulty].hex, false)}</div>`,
+          iconSize: [40, 40], iconAnchor: [20, 20] });
+        const m = L.marker([t.lat, t.lng], { icon, keyboard: false, title: t.name }).addTo(map);
+        m.on("click", () => selectTrail(t.id));
+        markers[t.id] = m;
+      });
+      bounds = L.latLngBounds(TRAILS.map((t) => [t.lat, t.lng]));
+      map.fitBounds(bounds, { padding: [60, 60] });
+      setTimeout(() => map.invalidateSize(), 200);
+      window.addEventListener("resize", () => map.invalidateSize());
+    } catch (e) {
+      map = null;
+      showMapNotice("The map couldn't start in this environment. <b>The trail list still works — open the menu.</b> Open the file in a normal browser tab with internet to see the map.");
+    }
+  }
+  initMap();
+</script>
+</body>
+</html>
