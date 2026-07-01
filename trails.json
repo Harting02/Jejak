@@ -1,0 +1,256 @@
+{
+  "trails": [
+    {
+      "id": "bung-jagoi",
+      "difficulty": "easy",
+      "terrain": "boardwalk",
+      "gpx": "gpx/bung-jagoi.gpx",
+      "lat": 1.345896, "lng": 110.043868,
+      "distanceKm": 2.6, "durationText": "~2h", "ascentM": 280, "highM": 460,
+      "name": { "en": "Bung Jagoi", "ms": "Bung Jagoi" },
+      "region": { "en": "Bau · Bidayuh heritage hill", "ms": "Bau · Bukit warisan Bidayuh" },
+      "desc": {
+        "en": "A gentle, well-kept heritage trail up a Bidayuh ancestral hill near Bau. Staircases the whole way, a small waterfall at the foot, and the famous awan karpet — a carpet of cloud — from the top early in the morning.",
+        "ms": "Denai warisan yang mudah dan terjaga rapi ke bukit nenek moyang Bidayuh berhampiran Bau. Tangga sepanjang laluan, air terjun kecil di kaki bukit, dan pemandangan awan karpet yang terkenal dari puncak pada awal pagi."
+      },
+      "nature": [
+        { "cat": "trees", "icon": "🌳", "name": { "en": "Tapang tree", "ms": "Pokok Tapang" } },
+        { "cat": "birds", "icon": "🐦", "name": { "en": "Rhinoceros hornbill", "ms": "Burung Kenyalang" } },
+        { "cat": "plants", "icon": "🪴", "name": { "en": "Wild ginger", "ms": "Halia hutan" } },
+        { "cat": "insects", "icon": "🦋", "name": { "en": "Rajah Brooke's birdwing", "ms": "Kupu-kupu Rajah Brooke" } }
+      ]
+    },
+    {
+      "id": "kubah-waterfall",
+      "difficulty": "easy",
+      "terrain": "jungle",
+      "lat": 1.612769, "lng": 110.196905,
+      "distanceKm": 4.5, "durationText": "~2h", "ascentM": 200, "highM": 280,
+      "name": { "en": "Kubah Waterfall Trail", "ms": "Denai Air Terjun Kubah" },
+      "region": { "en": "Kuching · Kubah National Park", "ms": "Kuching · Taman Negara Kubah" },
+      "desc": {
+        "en": "A shaded forest trail to a swimmable waterfall, about 1.5 hours each way. RM10 park entry. The easiest of Kubah's trails and a good first visit.",
+        "ms": "Denai hutan yang teduh ke air terjun yang boleh dimandi, kira-kira 1.5 jam sehala. Bayaran masuk RM10. Denai paling mudah di Kubah dan sesuai untuk kunjungan pertama."
+      },
+      "nature": [
+        { "cat": "plants", "icon": "🌱", "name": { "en": "Pitcher plant", "ms": "Periuk kera" } },
+        { "cat": "animals", "icon": "🐸", "name": { "en": "Tree frogs", "ms": "Katak pokok" } },
+        { "cat": "trees", "icon": "🌴", "name": { "en": "Palms", "ms": "Pokok palma" } }
+      ]
+    },
+    {
+      "id": "gading-waterfall",
+      "difficulty": "easy",
+      "terrain": "jungle",
+      "lat": 1.690556, "lng": 109.845833,
+      "distanceKm": 3.0, "durationText": "~1.5h", "ascentM": 120, "highM": 160,
+      "name": { "en": "Gunung Gading Waterfall Trail", "ms": "Denai Air Terjun Gunung Gading" },
+      "region": { "en": "Lundu · Gunung Gading National Park", "ms": "Lundu · Taman Negara Gunung Gading" },
+      "desc": {
+        "en": "A beginner walk past Waterfall 1 and 3, both clean for a swim, about 30 minutes apart. The same park hosts the seasonal Rafflesia bloom.",
+        "ms": "Perjalanan mudah melalui Air Terjun 1 dan 3 yang bersih untuk mandi, kira-kira 30 minit jarak antaranya. Taman yang sama menjadi tempat mekar Rafflesia bermusim."
+      },
+      "nature": [
+        { "cat": "plants", "icon": "🌺", "name": { "en": "Rafflesia (in season)", "ms": "Rafflesia (bermusim)" } },
+        { "cat": "trees", "icon": "🌳", "name": { "en": "Dipterocarp giants", "ms": "Pokok Meranti" } }
+      ]
+    },
+    {
+      "id": "sama-jaya",
+      "difficulty": "easy",
+      "terrain": "boardwalk",
+      "lat": 1.523128, "lng": 110.386913,
+      "distanceKm": 1.6, "durationText": "~30m", "ascentM": 25, "highM": 35,
+      "name": { "en": "Sama Jaya Forest Park", "ms": "Taman Hutan Sama Jaya" },
+      "region": { "en": "Kuching · urban nature reserve", "ms": "Kuching · rizab hutan bandar" },
+      "desc": {
+        "en": "A paved 1–1.6 km loop through a pocket of city forest — easy walking or jogging, free entry, with macaques and pond tortoises about.",
+        "ms": "Laluan berturap 1–1.6 km melalui hutan bandar — sesuai untuk berjalan atau berjoging, masuk percuma, dengan kera dan kura-kura kolam."
+      },
+      "nature": [
+        { "cat": "animals", "icon": "🐒", "name": { "en": "Long-tailed macaque", "ms": "Kera" } },
+        { "cat": "animals", "icon": "🐢", "name": { "en": "Pond tortoise", "ms": "Kura-kura" } }
+      ]
+    },
+    {
+      "id": "telok-pandan-kecil",
+      "difficulty": "easy",
+      "terrain": "jungle",
+      "lat": 1.730479, "lng": 110.451933,
+      "distanceKm": 5.0, "durationText": "~2.5h", "ascentM": 120, "highM": 110,
+      "name": { "en": "Telok Pandan Kecil", "ms": "Telok Pandan Kecil" },
+      "region": { "en": "Bako · Bako National Park", "ms": "Bako · Taman Negara Bako" },
+      "desc": {
+        "en": "About an hour each way through heath forest and open plateau to a secluded beach, reached via the Bako boat. Carry plenty of water — the plateau is fully exposed.",
+        "ms": "Kira-kira sejam sehala melalui hutan kerangas dan dataran terbuka ke pantai terpencil, dicapai melalui bot Bako. Bawa banyak air — dataran terdedah sepenuhnya kepada matahari."
+      },
+      "nature": [
+        { "cat": "animals", "icon": "🐒", "name": { "en": "Proboscis monkey", "ms": "Monyet Belanda / Bekantan" } },
+        { "cat": "animals", "icon": "🐗", "name": { "en": "Bearded pig", "ms": "Babi hutan berjanggut" } },
+        { "cat": "plants", "icon": "🌱", "name": { "en": "Pitcher plant", "ms": "Periuk kera" } }
+      ]
+    },
+
+    {
+      "id": "bukit-selabat",
+      "difficulty": "moderate",
+      "terrain": "jungle",
+      "lat": 1.671742, "lng": 110.474332,
+      "distanceKm": 3.0, "durationText": "~2h", "ascentM": 230, "highM": 300,
+      "name": { "en": "Bukit Batu Selabat", "ms": "Bukit Batu Selabat" },
+      "region": { "en": "Kuching · Jalan Kampung Selabat", "ms": "Kuching · Jalan Kampung Selabat" },
+      "desc": {
+        "en": "A short hill hike that stays easy until a rope-assisted rock scramble onto an open, breezy summit. The exposed final section isn't ideal if heights make you uneasy.",
+        "ms": "Pendakian bukit pendek yang mudah sehingga bahagian memanjat batu berbantukan tali ke puncak terbuka yang berangin. Bahagian akhir yang terdedah kurang sesuai jika anda takut tinggi."
+      },
+      "nature": [
+        { "cat": "birds", "icon": "🦅", "name": { "en": "Brahminy kite", "ms": "Helang merah" } },
+        { "cat": "animals", "icon": "🦎", "name": { "en": "Monitor lizard", "ms": "Biawak" } }
+      ]
+    },
+    {
+      "id": "tajur-rambung",
+      "difficulty": "moderate",
+      "terrain": "steep",
+      "lat": 1.214125, "lng": 110.250999,
+      "distanceKm": 6.0, "durationText": "~4h", "ascentM": 500, "highM": 700,
+      "name": { "en": "Tajur Rambung Peak", "ms": "Puncak Tajur Rambung" },
+      "region": { "en": "Padawan · Kampung Biya Jaber", "ms": "Padawan · Kampung Biya Jaber" },
+      "desc": {
+        "en": "Around 3 km of near-constant incline to a 360° summit known for sunrise above a cloud carpet. Beginners manage it but need stamina; be up before 6am.",
+        "ms": "Kira-kira 3 km mendaki hampir berterusan ke puncak 360° yang terkenal dengan matahari terbit di atas awan karpet. Pemula mampu tetapi perlukan stamina; sampai sebelum 6 pagi."
+      },
+      "nature": []
+    },
+    {
+      "id": "mount-singai",
+      "difficulty": "moderate",
+      "terrain": "jungle",
+      "lat": 1.504586, "lng": 110.164631,
+      "distanceKm": 8.0, "durationText": "~4–5h", "ascentM": 500, "highM": 560,
+      "name": { "en": "Mount Singai", "ms": "Gunung Singai" },
+      "region": { "en": "Bau · pilgrimage & summit", "ms": "Bau · ziarah & puncak" },
+      "desc": {
+        "en": "Stone steps past the 14 Stations of the Cross to the hill chapel, then steeper natural terrain with rope sections to the summit. Shady most of the way.",
+        "ms": "Tangga batu melepasi 14 Perhentian Salib ke gereja bukit, kemudian medan semula jadi yang lebih curam dengan bahagian bertali ke puncak. Teduh sepanjang laluan."
+      },
+      "nature": [
+        { "cat": "birds", "icon": "🐦", "name": { "en": "Bulbuls", "ms": "Burung merbah" } }
+      ]
+    },
+    {
+      "id": "gunung-serapi",
+      "difficulty": "moderate",
+      "terrain": "jungle",
+      "lat": 1.606191, "lng": 110.189438,
+      "distanceKm": 11.0, "durationText": "~5.5h", "ascentM": 800, "highM": 911,
+      "name": { "en": "Gunung Serapi", "ms": "Gunung Serapi" },
+      "region": { "en": "Kuching · Kubah National Park", "ms": "Kuching · Taman Negara Kubah" },
+      "desc": {
+        "en": "A long, steady climb — much on a concrete service trail — to the 911 m summit and its tower views, about 5–6 hours round trip. The concrete gets slippery on descent.",
+        "ms": "Pendakian panjang dan stabil — kebanyakannya di denai konkrit — ke puncak 911 m dan pemandangan menaranya, kira-kira 5–6 jam pergi-balik. Konkrit menjadi licin ketika turun."
+      },
+      "nature": [
+        { "cat": "animals", "icon": "🐸", "name": { "en": "Matang frogs", "ms": "Katak Matang" } }
+      ]
+    },
+    {
+      "id": "bung-sadung",
+      "difficulty": "moderate",
+      "terrain": "jungle",
+      "lat": 1.197311, "lng": 110.485490,
+      "distanceKm": 7.0, "durationText": "~6h", "ascentM": 600, "highM": 753,
+      "name": { "en": "Bung Sadung", "ms": "Bung Sadung" },
+      "region": { "en": "Serian · Mount Sadung", "ms": "Serian · Gunung Sadung" },
+      "desc": {
+        "en": "A village-maintained climb to Santing peak (753 m), around 3–4 hours up through rich forest. Very slippery in the wet season — go with the kampung guides.",
+        "ms": "Pendakian yang dijaga penduduk kampung ke puncak Santing (753 m), kira-kira 3–4 jam mendaki melalui hutan yang subur. Sangat licin pada musim hujan — pergi bersama pemandu kampung."
+      },
+      "nature": []
+    },
+
+    {
+      "id": "santubong",
+      "difficulty": "hard",
+      "terrain": "steep",
+      "lat": 1.733333, "lng": 110.333333,
+      "distanceKm": 7.0, "durationText": "~7–8h", "ascentM": 760, "highM": 810,
+      "name": { "en": "Mount Santubong", "ms": "Gunung Santubong" },
+      "region": { "en": "Kuching · Santubong National Park", "ms": "Kuching · Taman Negara Santubong" },
+      "desc": {
+        "en": "The highest summit hike near Kuching at 810 m. Easy to checkpoint F7, then steep and technical — ladders, ropes and rock — to the top. Mind the 1pm summit cut-off; not for beginners.",
+        "ms": "Pendakian puncak tertinggi berhampiran Kuching pada 810 m. Mudah sehingga checkpoint F7, kemudian curam dan teknikal — tangga, tali dan batu — ke puncak. Beri perhatian pada had masa puncak 1 petang; bukan untuk pemula."
+      },
+      "nature": [
+        { "cat": "birds", "icon": "🐦", "name": { "en": "Rhinoceros hornbill", "ms": "Burung Kenyalang" } },
+        { "cat": "animals", "icon": "🐿️", "name": { "en": "Giant squirrel", "ms": "Tupai gergasi" } },
+        { "cat": "insects", "icon": "✨", "name": { "en": "Fireflies (lower trail)", "ms": "Kelip-kelip (kaki bukit)" } }
+      ]
+    },
+    {
+      "id": "gunung-penrissen",
+      "difficulty": "hard",
+      "terrain": "steep",
+      "lat": 1.116667, "lng": 110.216667,
+      "distanceKm": 10.0, "durationText": "~8h", "ascentM": 900, "highM": 1329,
+      "name": { "en": "Gunung Penrissen", "ms": "Gunung Penrissen" },
+      "region": { "en": "Padawan · Sarawak–Kalimantan border", "ms": "Padawan · sempadan Sarawak–Kalimantan" },
+      "desc": {
+        "en": "A tough, less-trodden climb to about 1,329 m near the Borneo Highlands and the Kalimantan border — long, steep and often muddy, with a viewing platform near the top.",
+        "ms": "Pendakian yang sukar dan kurang dilalui ke kira-kira 1,329 m berhampiran Borneo Highlands dan sempadan Kalimantan — panjang, curam dan selalu berlumpur, dengan pelantar pemandangan berhampiran puncak."
+      },
+      "nature": [
+        { "cat": "plants", "icon": "🌫️", "name": { "en": "Mossy cloud forest", "ms": "Hutan berlumut" } }
+      ]
+    },
+    {
+      "id": "mount-murud",
+      "difficulty": "hard",
+      "terrain": "steep",
+      "lat": 3.905, "lng": 115.488333,
+      "distanceKm": 22.0, "durationText": "2–3 days", "ascentM": 1200, "highM": 2424,
+      "name": { "en": "Mount Murud", "ms": "Gunung Murud" },
+      "region": { "en": "Limbang · highest peak in Sarawak", "ms": "Limbang · puncak tertinggi Sarawak" },
+      "desc": {
+        "en": "Sarawak's highest mountain at 2,424 m: a multi-day trek through cool mossy forest to a maze-like rock garden. Bitterly cold at the top — carry warm layers and stay with your group.",
+        "ms": "Gunung tertinggi Sarawak pada 2,424 m: pendakian beberapa hari melalui hutan berlumut yang sejuk ke taman batu seperti labirin. Sangat sejuk di puncak — bawa pakaian panas dan kekal bersama kumpulan."
+      },
+      "nature": [
+        { "cat": "plants", "icon": "🌱", "name": { "en": "Montane pitcher plants", "ms": "Periuk kera pergunungan" } }
+      ]
+    },
+    {
+      "id": "pinnacles-mulu",
+      "difficulty": "hard",
+      "terrain": "steep",
+      "lat": 4.123073, "lng": 114.892913,
+      "distanceKm": 24.0, "durationText": "3 days", "ascentM": 1200, "highM": 1200,
+      "name": { "en": "The Pinnacles", "ms": "The Pinnacles (Mulu)" },
+      "region": { "en": "Mulu · Gunung Mulu National Park", "ms": "Mulu · Taman Negara Gunung Mulu" },
+      "desc": {
+        "en": "A three-day trip: riverboat and a 9 km rainforest walk to Camp 5, then a brutally steep 2.4 km climb with ropes and ladders to the razor-sharp limestone Pinnacles. Guide mandatory.",
+        "ms": "Perjalanan tiga hari: bot sungai dan berjalan 9 km dalam hutan hujan ke Kem 5, kemudian pendakian 2.4 km yang sangat curam dengan tali dan tangga ke Pinnacles batu kapur yang tajam. Pemandu diwajibkan."
+      },
+      "nature": [
+        { "cat": "animals", "icon": "🦇", "name": { "en": "Bats (Deer Cave)", "ms": "Kelawar (Gua Rusa)" } },
+        { "cat": "insects", "icon": "🦋", "name": { "en": "Rainforest butterflies", "ms": "Kupu-kupu hutan hujan" } }
+      ]
+    },
+    {
+      "id": "mount-mulu",
+      "difficulty": "hard",
+      "terrain": "steep",
+      "lat": 4.045833, "lng": 114.93,
+      "distanceKm": 48.0, "durationText": "4 days", "ascentM": 2000, "highM": 2376,
+      "name": { "en": "Mount Mulu", "ms": "Gunung Mulu" },
+      "region": { "en": "Mulu · Gunung Mulu National Park", "ms": "Mulu · Taman Negara Gunung Mulu" },
+      "desc": {
+        "en": "A serious 4-day, ~48 km expedition to the 2,376 m summit through untouched forest, sleeping at basic camps. Permit, guide and self-carried rations all required.",
+        "ms": "Ekspedisi serius selama 4 hari, ~48 km ke puncak 2,376 m melalui hutan yang masih asli, bermalam di kem asas. Permit, pemandu dan bekalan makanan sendiri diperlukan."
+      },
+      "nature": [
+        { "cat": "plants", "icon": "🌫️", "name": { "en": "Summit moss forest", "ms": "Hutan lumut puncak" } }
+      ]
+    }
+  ]
+}
