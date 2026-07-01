@@ -175,3 +175,17 @@ body { font-family: var(--body); color: var(--ink); background: var(--mist); -we
 .loading { padding: 40px 20px; text-align: center; color: var(--muted); font-family: var(--mono); font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) { #drawer, #scrim, .card { transition: none; } }
+
+/* Welcome popup */
+#welcomeScrim { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center;
+  padding: 24px; background: rgba(20,36,27,.42); backdrop-filter: blur(2px); }
+#welcomeScrim[hidden] { display: none; }
+.welcome-card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: var(--shadow); padding: 26px 24px 22px; max-width: 340px; width: 100%; text-align: center; }
+.welcome-card p { font-family: var(--disp); font-weight: 700; font-size: 20px; color: var(--ink);
+  letter-spacing: -.01em; margin: 0 0 18px; }
+.welcome-btn { font-family: var(--body); font-weight: 600; font-size: 14px; color: var(--mist);
+  background: var(--moss-deep); border: 0; border-radius: 11px; padding: 11px 22px; cursor: pointer;
+  transition: background .15s ease; }
+.welcome-btn:hover { background: var(--moss); }
+.welcome-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }

@@ -111,9 +111,30 @@
   </section>
 </aside>
 
+<div id="welcomeScrim" hidden>
+  <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeMsg">
+    <p id="welcomeMsg">well3...</p>
+    <button id="welcomeClose" class="welcome-btn">Enter</button>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="app.js"></script>
 <script>
+  // Welcome popup — shown once on a visitor's first entry
+  (function () {
+    if (localStorage.getItem("jejak_welcomed")) return;
+    var scrim = document.getElementById("welcomeScrim");
+    var close = document.getElementById("welcomeClose");
+    scrim.hidden = false;
+    function dismiss() {
+      scrim.hidden = true;
+      localStorage.setItem("jejak_welcomed", "1");
+    }
+    close.addEventListener("click", dismiss);
+    scrim.addEventListener("click", function (e) { if (e.target === scrim) dismiss(); });
+  })();
+
   // PWA service worker (only over http/https, not file://)
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
